@@ -1,0 +1,49 @@
+.root {
+  --status-color: var(--shop-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 8.5rem;
+}
+
+.root[data-status='Rejected'] {
+  --status-color: var(--shop-bad);
+}
+
+.root[data-status='Cancelled'] {
+  --status-color: var(--mantine-color-dimmed);
+}
+
+.label {
+  color: var(--status-color);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+
+.track > span {
+  height: 5px;
+  background: var(--shop-track);
+  transition: background 300ms ease-out;
+}
+
+.track > span[data-done] {
+  background: var(--status-color);
+}
+
+.root[data-status='Rejected'] .track > span,
+.root[data-status='Cancelled'] .track > span {
+  height: 1px;
+  margin-block: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track > span {
+    transition: none;
+  }
+}

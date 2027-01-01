@@ -1,0 +1,56 @@
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  align-items: baseline;
+  padding: 0 0 1.5rem 2rem;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--shop-track);
+  border-radius: 50%;
+  background: var(--mantine-color-body);
+  z-index: 1;
+}
+
+/* Route line to the next stop. */
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 0.4375rem;
+  top: 0.8rem;
+  bottom: -0.5rem;
+  width: 2px;
+  background: var(--shop-track);
+}
+
+.step[data-state='done']::before {
+  border-color: var(--shop-accent);
+  background: var(--shop-accent);
+}
+
+.step[data-state='done']:has(+ .step[data-state='done'])::after {
+  background: var(--shop-accent);
+}
+
+.step[data-state='stopped']::before {
+  border-color: var(--shop-bad);
+  background: var(--shop-bad);
+}
+
+.note {
+  flex-basis: 100%;
+}

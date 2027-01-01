@@ -1,0 +1,62 @@
+.list,
+.picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1.2fr) minmax(0, 1fr) 15rem;
+  column-gap: 2rem;
+  align-items: start;
+  padding-block: 1.125rem;
+  border-bottom: 1px solid var(--shop-line);
+}
+
+.reference {
+  font-family: var(--shop-label-font);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.picks li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: baseline;
+}
+
+/* Quantities are what a picker reads from a distance. */
+.picks b {
+  font-family: var(--shop-label-font);
+  font-size: 1.125rem;
+}
+
+.sku {
+  color: var(--mantine-color-dimmed);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: $mantine-breakpoint-md) {
+  .row {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    row-gap: 0.75rem;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: $mantine-breakpoint-xs) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,116 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 4vw, 4rem);
+}
+
+.copy {
+  margin-block: auto;
+  padding-block: 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-lg);
+}
+
+.title {
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
+  line-height: 1.04;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.scene {
+  background: #1f634c;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 2rem;
+}
+
+.label {
+  width: min(25rem, 100%);
+  background: #fdfdfb;
+  color: #17211d;
+  font-family: var(--shop-label-font);
+  border-radius: 6px;
+  transform: rotate(-4deg);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.25);
+}
+
+.from {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 3px solid #17211d;
+  font-size: 1.125rem;
+}
+
+.to {
+  padding: 1rem 1.25rem 1.5rem;
+  font-size: 4.5rem;
+  line-height: 1;
+  font-weight: 600;
+  border-bottom: 1px solid #17211d;
+}
+
+.to small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+}
+
+.route {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.375rem;
+  border-bottom: 1px solid #17211d;
+}
+
+.route li {
+  padding-top: 0.5rem;
+  border-top: 6px solid #1f634c;
+}
+
+.route li:last-child {
+  border-top-color: #e2b35a;
+}
+
+.bars {
+  height: 5rem;
+  margin: 1.25rem;
+  background: repeating-linear-gradient(
+    90deg,
+    #17211d 0 3px,
+    transparent 3px 5px,
+    #17211d 5px 6px,
+    transparent 6px 10px,
+    #17211d 10px 15px,
+    transparent 15px 17px,
+    #17211d 17px 19px,
+    transparent 19px 23px
+  );
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .page {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+
+  .scene {
+    height: 15rem;
+    padding: 2rem 2rem 0;
+    place-items: start center;
+  }
+}

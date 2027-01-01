@@ -1,0 +1,19 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  gap: 3rem;
+  align-items: start;
+}
+
+.city {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--mantine-spacing-md);
+}
+
+@media (max-width: $mantine-breakpoint-md) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
