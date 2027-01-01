@@ -9,7 +9,7 @@ This page fixes what code cannot express: ports, settings, HTTP routes and behav
 | --- | --- |
 | 7400 | OpenIdentityStack API and login. Issuer is exactly `http://localhost:7400/` |
 | 7401 | OpenIdentityStack Management Web |
-| 7410 | NATS Manager UI (Vite). Its backend is 7411 |
+| 7410 | NATS Manager |
 | 7420 | Shop web (Vite) |
 | 7421 | Ordering API |
 | 7422 | Fulfillment API |

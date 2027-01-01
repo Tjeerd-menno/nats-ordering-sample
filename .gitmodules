@@ -1,3 +1,0 @@
-[submodule "external/nats-manager-ui"]
-	path = external/nats-manager-ui
-	url = https://github.com/Tjeerd-menno/nats-manager-ui.git

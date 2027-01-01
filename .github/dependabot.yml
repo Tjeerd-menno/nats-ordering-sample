@@ -48,9 +48,3 @@ updates:
       # A new major version cannot read the existing data volume, and CI starts with an empty one.
       - dependency-name: "*postgres"
         update-types: ["version-update:semver-major"]
-
-  # Moves NATS Manager to its latest main; the end-to-end job shows whether the sample still works with it.
-  - package-ecosystem: gitsubmodule
-    directory: /
-    schedule:
-      interval: weekly

@@ -66,11 +66,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
-      # NATS Manager targets .NET 10.
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
           global-json-file: global.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
@@ -79,7 +76,6 @@ jobs:
           cache-dependency-path: |
             e2e/package-lock.json
             src/shop-web/package-lock.json
-            external/nats-manager-ui/src/NatsManager.Frontend/package-lock.json
       - name: Install the Aspire CLI
         run: |
           dotnet tool install --global Aspire.Cli --version "$ASPIRE_CLI_VERSION"
@@ -89,10 +85,7 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
-      - name: Build
-        run: |
-          dotnet build Shop.slnx
-          dotnet build external/nats-manager-ui/src/NatsManager.Web/NatsManager.Web.csproj
+      - run: dotnet build Shop.slnx
       - name: Start the stack
         run: |
           aspire start --non-interactive

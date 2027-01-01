@@ -10,18 +10,17 @@ account signs you in to both the shop and NATS Manager, and the same role assign
 
 ## Run it
 
-You need the [.NET 11 SDK](https://dotnet.microsoft.com/download) with the .NET 10 runtime (NATS Manager targets .NET 10),
-Node.js 24 or later, and Docker or Podman.
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download), Node.js 24 or later, and Docker or Podman.
 
 ```powershell
-git clone --recurse-submodules <this repository>
+git clone <this repository>
 ```
 
 ```powershell
 dotnet run --project src/Shop.AppHost
 ```
 
-`aspire run` works too. The first start pulls images and builds NATS Manager, so give it a few minutes. Nothing needs configuring:
+`aspire run` works too. The first start pulls images, so give it a few minutes. Nothing needs configuring:
 passwords are generated once and kept in Aspire's local secret store, outside the repository.
 
 | Open | For |
@@ -115,7 +114,6 @@ copy that into a real system. It also resets the demo users' roles and password 
 | `src/Shop.Ordering.Api`, `src/Shop.Fulfillment.Api`, `src/Shop.Inventory.Service`, `src/Shop.Simulator` | Services |
 | `src/Shop.Provisioner` | Identity and NATS Manager setup |
 | `src/shop-web` | React frontend |
-| `external/nats-manager-ui` | NATS Manager, pinned. The published 0.2.0 image predates its OpenID Connect support |
 | `e2e` | Browser journeys against the running stack |
 | `docs/contracts.md` | Ports, settings, HTTP routes and message flow |
 
@@ -151,16 +149,16 @@ GitHub Actions runs all of these on every pull request, including the browser su
 
 ## Updates
 
-Dependabot checks every week for new versions of the packages, GitHub Actions, NATS Manager and the container images. The
-image versions are in `src/Shop.AppHost/compose.images.yaml`, which the AppHost reads. Minor and patch updates of the images
+Dependabot checks every week for new versions of the packages, GitHub Actions and container images. The image
+versions, including OpenIdentityStack and NATS Manager, are in `src/Shop.AppHost/compose.images.yaml`, which the AppHost reads. Minor and patch updates of the images
 merge by themselves once CI has passed; everything else waits for you.
 
 ## Start over
 
-Stop the AppHost, delete the `.local` folder and remove the two volumes (with Podman, use `podman`):
+Stop the AppHost, delete the `.local` folder and remove the three volumes (with Podman, use `podman`):
 
 ```powershell
-docker volume rm shop-postgres-data shop-nats-data
+docker volume rm shop-postgres-data shop-nats-data shop-nats-manager-data
 ```
 
 ## Not for production
