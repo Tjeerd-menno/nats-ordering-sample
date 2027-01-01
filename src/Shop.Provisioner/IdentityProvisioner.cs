@@ -99,7 +99,12 @@ public sealed class IdentityProvisioner(IdentityOptions options, Func<HttpMessag
         string[] namespaces = [Access.PermissionNamespace];
         object Desired(long? revision) => new
         {
-            Access.Audience, Access.Scope, DisplayName = displayName, PermissionNamespaces = namespaces, Enabled = true, ExpectedRevision = revision,
+            Access.Audience,
+            Access.Scope,
+            DisplayName = displayName,
+            PermissionNamespaces = namespaces,
+            Enabled = true,
+            ExpectedRevision = revision,
         };
 
         Resource? existing = Array.Find(await api.GetAsync<Resource[]>($"{Applications}/resources"), resource => resource.Scope == Access.Scope);
@@ -162,8 +167,16 @@ public sealed class IdentityProvisioner(IdentityOptions options, Func<HttpMessag
             {
                 current = await ChangeAsync<ApplicationSummary>($"Created client {client.ClientId}", api, HttpMethod.Post, Applications, new
                 {
-                    client.ClientId, client.DisplayName, oauth.Profile, oauth.ClientType, oauth.AllowedGrantTypes, oauth.AllowedScopes,
-                    oauth.RedirectUris, oauth.PostLogoutRedirectUris, oauth.RequirePkce, oauth.RequireConsent,
+                    client.ClientId,
+                    client.DisplayName,
+                    oauth.Profile,
+                    oauth.ClientType,
+                    oauth.AllowedGrantTypes,
+                    oauth.AllowedScopes,
+                    oauth.RedirectUris,
+                    oauth.PostLogoutRedirectUris,
+                    oauth.RequirePkce,
+                    oauth.RequireConsent,
                 });
             }
             else if (!Same(await api.GetAsync<OAuthSettings>($"{Applications}/{current.Id}"), oauth))
