@@ -1,0 +1,110 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 3rem;
+  align-items: start;
+}
+
+.products {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 3px solid var(--shop-line-strong);
+}
+
+.product {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  gap: var(--mantine-spacing-lg);
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 1.125rem 0.75rem 1.125rem 0;
+  border-bottom: 1px solid var(--shop-line);
+}
+
+/* Marks a chosen row by reaching into the margin, so the columns stay aligned. */
+.product::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 -1rem;
+  z-index: -1;
+  background: var(--shop-accent-soft);
+  border-left: 4px solid var(--shop-accent);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.product[data-chosen]::before {
+  opacity: 1;
+}
+
+/* The price is set like a shelf tag: it is what you scan for. */
+.price {
+  font-family: var(--shop-label-font);
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.aside {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.phoneBar {
+  display: none;
+}
+
+@media (max-width: $mantine-breakpoint-md) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    display: none;
+  }
+
+  .phoneBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    inset: auto 0 0;
+    padding: 0.75rem var(--mantine-spacing-md);
+    background: var(--shop-surface);
+    border-top: 1px solid var(--shop-line);
+    z-index: 5;
+  }
+
+  .phoneTotal {
+    font-family: var(--shop-label-font);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: $mantine-breakpoint-xs) {
+  .product {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem var(--mantine-spacing-md);
+  }
+
+  .price {
+    font-size: 1.5rem;
+    align-self: center;
+    grid-row: 2;
+  }
+
+  .product > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product::before {
+    transition: none;
+  }
+}

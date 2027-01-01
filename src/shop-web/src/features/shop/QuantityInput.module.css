@@ -1,0 +1,28 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--shop-surface);
+}
+
+.root button[data-disabled],
+.root button:disabled {
+  background: none;
+}
+
+.input {
+  width: 2.75rem;
+  height: 2.375rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+}
+
+.input[data-empty] {
+  color: var(--mantine-color-dimmed);
+  font-weight: 400;
+}

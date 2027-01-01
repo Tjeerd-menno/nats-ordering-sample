@@ -1,0 +1,20 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  gap: 3rem;
+  align-items: start;
+}
+
+.tracking {
+  font-family: var(--shop-label-font);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+@media (max-width: $mantine-breakpoint-md) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}

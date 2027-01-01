@@ -1,0 +1,7 @@
+/* A sheet of paper on the counter: one heavy rule on top, hairlines inside. */
+.slip {
+  background: var(--shop-surface);
+  border: 1px solid var(--shop-line);
+  border-top: 3px solid var(--shop-line-strong);
+  padding: var(--mantine-spacing-lg);
+}

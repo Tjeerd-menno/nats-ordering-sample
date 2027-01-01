@@ -1,0 +1,27 @@
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr auto;
+  gap: var(--mantine-spacing-xs);
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--shop-line);
+}
+
+.quantity {
+  color: var(--mantine-color-dimmed);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 0.75rem;
+  font-family: var(--shop-label-font);
+  font-size: 1.375rem;
+  font-weight: 600;
+}

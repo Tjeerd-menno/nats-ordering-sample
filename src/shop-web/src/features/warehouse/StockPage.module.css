@@ -1,0 +1,90 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 3px solid var(--shop-line-strong);
+}
+
+.table th,
+.table td {
+  padding: 0.875rem 1rem 0.875rem 0;
+  border-bottom: 1px solid var(--shop-line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.table thead th {
+  padding-block: 0.625rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.table .product {
+  font-weight: 600;
+}
+
+.table .number {
+  width: 8rem;
+  padding-right: 2.5rem;
+  text-align: right;
+}
+
+.available {
+  font-family: var(--shop-label-font);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.flag {
+  display: block;
+}
+
+.restock {
+  width: 11rem;
+}
+
+.form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  /* Every cell shows its own label here. */
+  .table thead {
+    display: none;
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--shop-line);
+  }
+
+  .table tbody tr > *,
+  .table tbody .number {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .table tbody .product,
+  .table tbody .restock {
+    grid-column: 1 / -1;
+  }
+
+  .table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+  }
+}

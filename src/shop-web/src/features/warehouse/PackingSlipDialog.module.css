@@ -1,0 +1,10 @@
+.slip {
+  margin: 0;
+  padding: var(--mantine-spacing-md);
+  overflow-x: auto;
+  border: 1px solid var(--shop-line);
+  background: var(--shop-surface);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
