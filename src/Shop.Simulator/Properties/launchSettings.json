@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Shop.Simulator": {
+      "commandName": "Project",
+      "environmentVariables": { "DOTNET_ENVIRONMENT": "Development" }
+    }
+  }
+}
