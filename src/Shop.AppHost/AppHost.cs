@@ -9,9 +9,10 @@ const int NatsPort = 7430, NatsMonitoringPort = 7431;
 const string Issuer = "http://localhost:7400/";
 const string IdentityConsole = "http://localhost:7401";
 const string NatsManager = "http://localhost:7410";
-const string IdentityVersion = "v1.1.0";
 
 var builder = DistributedApplication.CreateBuilder(args);
+var images = new ContainerImages(Path.Combine(builder.AppHostDirectory, "compose.images.yaml"));
+IResourceBuilder<ContainerResource> AddImage(string name) => builder.AddContainer(name, images[name].Name, images[name].Tag);
 string secretsFile = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "../../.local/identity.json"));
 
 // Generated on first run (all four character classes, as OpenIdentityStack requires) and kept in Aspire's local secret store, so nothing has to be configured.
@@ -33,12 +34,14 @@ var encryptionKey = builder.AddParameter("nats-manager-encryption-key", new Gene
 
 // --- Infrastructure -------------------------------------------------------------------------------------
 
-var postgres = builder.AddPostgres("postgres", password: postgresPassword).WithDataVolume("shop-postgres-data");
+var postgres = builder.AddPostgres("postgres", password: postgresPassword)
+    .WithImageTag(images["postgres"].Tag)
+    .WithDataVolume("shop-postgres-data");
 var identityDb = postgres.AddDatabase("openidentitystack");
 var orderingDb = postgres.AddDatabase("ordering-db", "ordering");
 var fulfillmentDb = postgres.AddDatabase("fulfillment-db", "fulfillment");
 
-var nats = builder.AddContainer("nats", "docker.io/library/nats", "2.15")
+var nats = AddImage("nats")
     .WithContainerFiles("/etc/nats", "nats")
     .WithArgs("-c", "/etc/nats/nats.conf")
     .WithVolume("shop-nats-data", "/data")
@@ -51,7 +54,7 @@ var natsUrl = nats.GetEndpoint("client");
 
 // --- OpenIdentityStack ----------------------------------------------------------------------------------
 
-var identityMigrator = builder.AddContainer("identity-migrator", "ghcr.io/tjeerd-menno/open-identity-stack-db-migrator", IdentityVersion)
+var identityMigrator = AddImage("identity-migrator")
     .WithReference(identityDb)
     .WithEnvironment("DOTNET_ENVIRONMENT", "Development")
     .WithEnvironment("OpenIddict__Issuer", Issuer)
@@ -64,7 +67,7 @@ var identityMigrator = builder.AddContainer("identity-migrator", "ghcr.io/tjeerd
     .WithEnvironment("Seed__DefaultAdmin__Password", identityAdminPassword)
     .WaitFor(identityDb);
 
-var identity = builder.AddContainer("identity", "ghcr.io/tjeerd-menno/open-identity-stack-api", IdentityVersion)
+var identity = AddImage("identity")
     .WithReference(identityDb)
     .WithHttpEndpoint(port: IssuerPort, targetPort: 8080, name: "http")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
@@ -72,7 +75,7 @@ var identity = builder.AddContainer("identity", "ghcr.io/tjeerd-menno/open-ident
     .WithHttpHealthCheck("/health", endpointName: "http")
     .WaitForCompletion(identityMigrator);
 
-builder.AddContainer("identity-console", "ghcr.io/tjeerd-menno/open-identity-stack-management-web", IdentityVersion)
+AddImage("identity-console")
     .WithHttpEndpoint(port: IdentityConsolePort, targetPort: 80, name: "http")
     .WithEnvironment("VITE_OIDC_AUTHORITY", Issuer.TrimEnd('/'))
     .WithEnvironment("VITE_API_BASE_URL", Issuer.TrimEnd('/'))

@@ -1,0 +1,30 @@
+name: Auto-merge image updates
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  auto-merge:
+    name: Auto-merge image updates
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: update
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3
+      # GitHub merges only after the checks that the ruleset on main requires have passed.
+      - name: Merge minor and patch updates once CI passes
+        if: >-
+          steps.update.outputs.package-ecosystem == 'docker_compose' &&
+          contains(fromJson('["version-update:semver-minor", "version-update:semver-patch"]'), steps.update.outputs.update-type)
+        run: gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

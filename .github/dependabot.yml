@@ -35,6 +35,20 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
 
+  # The container images of the AppHost, in compose.images.yaml. Prereleases are skipped.
+  - package-ecosystem: docker-compose
+    directory: /src/Shop.AppHost
+    schedule:
+      interval: weekly
+    groups:
+      # Its API, migrator and console are released together and must match.
+      open-identity-stack:
+        patterns: ["*open-identity-stack*"]
+    ignore:
+      # A new major version cannot read the existing data volume, and CI starts with an empty one.
+      - dependency-name: "*postgres"
+        update-types: ["version-update:semver-major"]
+
   # Moves NATS Manager to its latest main; the end-to-end job shows whether the sample still works with it.
   - package-ecosystem: gitsubmodule
     directory: /
