@@ -14,7 +14,7 @@ const string IdentityVersion = "v1.1.0";
 var builder = DistributedApplication.CreateBuilder(args);
 string secretsFile = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "../../.local/identity.json"));
 
-// Generated on first run (all four character classes, as OpenIdentityStack requires) and kept in this project's user secrets, so nothing has to be configured.
+// Generated on first run (all four character classes, as OpenIdentityStack requires) and kept in Aspire's local secret store, so nothing has to be configured.
 IResourceBuilder<ParameterResource> Password(string name, string description) => builder
     .AddParameter(name, new GenerateParameterDefault { MinLength = 20, MinLower = 2, MinUpper = 2, MinNumeric = 2, MinSpecial = 1 },
         secret: true, persist: true)
