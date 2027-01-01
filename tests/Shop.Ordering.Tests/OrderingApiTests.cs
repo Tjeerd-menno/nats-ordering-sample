@@ -148,6 +148,21 @@ public sealed class OrderingApiTests(OrderingFixture shop) : IClassFixture<Order
     }
 
     [Fact]
+    public async Task Simultaneous_cancels_have_one_winner_and_no_server_error()
+    {
+        for (int round = 0; round < 5; round++)
+        {
+            Order order = await PlaceAsync();
+
+            HttpResponseMessage[] responses = await Task.WhenAll(Enumerable.Range(0, 3)
+                .Select(_ => Customer.PostAsync($"{Orders}/{order.Id}/cancel", null, Cancel)));
+
+            responses.Select(response => response.StatusCode).Order()
+                .ShouldBe([HttpStatusCode.OK, HttpStatusCode.Conflict, HttpStatusCode.Conflict]);
+        }
+    }
+
+    [Fact]
     public async Task A_packed_order_cannot_be_cancelled()
     {
         Order order = await PlaceAsync();
