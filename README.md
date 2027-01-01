@@ -149,6 +149,12 @@ npm --prefix e2e test
 
 GitHub Actions runs all of these on every pull request, including the browser suite against a freshly started stack.
 
+## Updates
+
+Dependabot checks every week for new versions of the packages, GitHub Actions, NATS Manager and the container images. The
+image versions are in `src/Shop.AppHost/compose.images.yaml`, which the AppHost reads. Minor and patch updates of the images
+merge by themselves once CI has passed; everything else waits for you.
+
 ## Start over
 
 Stop the AppHost, delete the `.local` folder and remove the two volumes (with Podman, use `podman`):
