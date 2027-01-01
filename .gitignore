@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.idea/
+node_modules/
+dist/
+coverage/
+TestResults/
+*.user
+*.log
+# Secrets written by Shop.Provisioner
+.local/

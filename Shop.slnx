@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Shop.Contracts/Shop.Contracts.csproj" />
+    <Project Path="src/Shop.Persistence/Shop.Persistence.csproj" />
+    <Project Path="src/Shop.ServiceDefaults/Shop.ServiceDefaults.csproj" />
+  </Folder>
+</Solution>
