@@ -21,6 +21,7 @@ This page fixes what code cannot express: ports, settings, HTTP routes and behav
 | --- | --- |
 | `Nats__Url`, `Nats__Username`, `Nats__Password` | every .NET service |
 | `ConnectionStrings__ordering`, `ConnectionStrings__fulfillment` | the service that owns the database |
+| `ConnectionStrings__openidentitystack` | `Shop.Provisioner identity`, only to activate the demo users |
 | `Identity__Issuer` | APIs, simulator, provisioner |
 | `Identity__SecretsFile` | APIs, simulator, provisioner. JSON, see `IdentitySecrets` |
 

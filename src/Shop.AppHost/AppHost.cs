@@ -79,9 +79,11 @@ builder.AddContainer("identity-console", "ghcr.io/tjeerd-menno/open-identity-sta
     .WithEnvironment("VITE_OIDC_CLIENT_ID", "management-web-client")
     .WaitFor(identity);
 
-// Registers clients, permissions, roles and demo users, then stores the generated client secrets.
+// Registers clients, permissions, roles and demo users, then stores the generated client secrets. The database
+// reference is only for activating the demo users: OpenIdentityStack otherwise waits for an emailed link.
 var identitySetup = builder.AddDotnetProject("identity-setup", "../Shop.Provisioner/Shop.Provisioner.csproj")
     .WithArgs("identity")
+    .WithReference(identityDb)
     .WithEnvironment("Identity__Issuer", Issuer)
     .WithEnvironment("Identity__SecretsFile", secretsFile)
     .WithEnvironment("Identity__AdminPassword", identityAdminPassword)

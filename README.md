@@ -98,6 +98,10 @@ event is never lost or sent for a change that was rolled back.
 `Shop.Provisioner` registers all of this through OpenIdentityStack's Admin API at start-up. It is safe to run repeatedly and
 writes the generated client secrets to `.local/identity.json`, which git ignores.
 
+One step bypasses OpenIdentityStack: new password users stay unverified until they follow an emailed link, which needs a
+mail server and HTTPS. For the four demo users only, the provisioner sets them active directly in the database. Do not
+copy that into a real system. It also resets the demo users' roles and password at each start.
+
 ## Repository
 
 | Path | What |
