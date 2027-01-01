@@ -10,3 +10,5 @@ TestResults/
 *.log
 # Secrets written by Shop.Provisioner
 .local/
+# Podman on Windows writes its SSH known-hosts here
+NUL

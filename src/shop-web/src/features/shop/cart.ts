@@ -4,7 +4,7 @@ import type { OrderLine, PlaceOrderRequest, Product, ShippingAddress } from '../
 /** Quantity by SKU. */
 export type CartItems = Record<string, number>
 
-export const MAX_QUANTITY = 999
+export const MAX_QUANTITY = 99
 
 export interface Cart {
   items: CartItems

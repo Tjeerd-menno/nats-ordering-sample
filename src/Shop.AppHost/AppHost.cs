@@ -14,9 +14,9 @@ const string IdentityVersion = "v1.1.0";
 var builder = DistributedApplication.CreateBuilder(args);
 string secretsFile = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "../../.local/identity.json"));
 
-// Generated on first run and kept in this project's user secrets, so nothing has to be configured.
+// Generated on first run (all four character classes, as OpenIdentityStack requires) and kept in this project's user secrets, so nothing has to be configured.
 IResourceBuilder<ParameterResource> Password(string name, string description) => builder
-    .AddParameter(name, new GenerateParameterDefault { MinLength = 20, MinLower = 2, MinUpper = 2, MinNumeric = 2, Special = false },
+    .AddParameter(name, new GenerateParameterDefault { MinLength = 20, MinLower = 2, MinUpper = 2, MinNumeric = 2, MinSpecial = 1 },
         secret: true, persist: true)
     .WithDescription(description);
 // Letters only: nats.conf would parse a value that starts with a digit as a number.
@@ -35,8 +35,8 @@ var encryptionKey = builder.AddParameter("nats-manager-encryption-key", new Gene
 
 var postgres = builder.AddPostgres("postgres", password: postgresPassword).WithDataVolume("shop-postgres-data");
 var identityDb = postgres.AddDatabase("openidentitystack");
-var orderingDb = postgres.AddDatabase("ordering");
-var fulfillmentDb = postgres.AddDatabase("fulfillment");
+var orderingDb = postgres.AddDatabase("ordering-db", "ordering");
+var fulfillmentDb = postgres.AddDatabase("fulfillment-db", "fulfillment");
 
 var nats = builder.AddContainer("nats", "docker.io/library/nats", "2.15")
     .WithContainerFiles("/etc/nats", "nats")
@@ -109,7 +109,7 @@ var ordering = UseIdentity(UseShopNats(builder
     .AddDotnetProject("ordering", "../Shop.Ordering.Api/Shop.Ordering.Api.csproj", options => options.ExcludeLaunchProfile = true)
     .WithHttpEndpoint(port: OrderingPort, name: "http")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
-    .WithReference(orderingDb)
+    .WithReference(orderingDb, connectionName: "ordering")
     .WaitFor(orderingDb)
     .WithHttpHealthCheck("/health")));
 
@@ -117,7 +117,7 @@ var fulfillment = UseIdentity(UseShopNats(builder
     .AddDotnetProject("fulfillment", "../Shop.Fulfillment.Api/Shop.Fulfillment.Api.csproj", options => options.ExcludeLaunchProfile = true)
     .WithHttpEndpoint(port: FulfillmentPort, name: "http")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
-    .WithReference(fulfillmentDb)
+    .WithReference(fulfillmentDb, connectionName: "fulfillment")
     .WaitFor(fulfillmentDb)
     .WaitFor(inventory)
     .WithHttpHealthCheck("/health")));
