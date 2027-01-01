@@ -1,7 +1,18 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Shop.AppHost/Shop.AppHost.csproj" />
     <Project Path="src/Shop.Contracts/Shop.Contracts.csproj" />
+    <Project Path="src/Shop.Fulfillment.Api/Shop.Fulfillment.Api.csproj" />
+    <Project Path="src/Shop.Inventory.Service/Shop.Inventory.Service.csproj" />
+    <Project Path="src/Shop.Ordering.Api/Shop.Ordering.Api.csproj" />
     <Project Path="src/Shop.Persistence/Shop.Persistence.csproj" />
+    <Project Path="src/Shop.Provisioner/Shop.Provisioner.csproj" />
     <Project Path="src/Shop.ServiceDefaults/Shop.ServiceDefaults.csproj" />
+    <Project Path="src/Shop.Simulator/Shop.Simulator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Shop.Ordering.Tests/Shop.Ordering.Tests.csproj" />
+    <Project Path="tests/Shop.Provisioner.Tests/Shop.Provisioner.Tests.csproj" />
+    <Project Path="tests/Shop.Warehouse.Tests/Shop.Warehouse.Tests.csproj" />
   </Folder>
 </Solution>

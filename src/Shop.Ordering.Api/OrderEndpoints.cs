@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using NATS.Client.Core;
+using Npgsql;
 using Shop.Contracts;
 using Shop.Persistence;
 using Shop.ServiceDefaults;
@@ -15,7 +16,11 @@ namespace Shop.Ordering.Api;
 public static class OrderEndpoints
 {
     private const int CancelAttempts = 3;
+    private const int ListLimit = 200;
     private static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(15);
+
+    /// <summary>The token is checked when a stream opens, so streams end regularly and clients reconnect with a fresh check.</summary>
+    private static readonly TimeSpan StreamLifetime = TimeSpan.FromMinutes(2);
 
     public static void MapOrders(this IEndpointRouteBuilder app)
     {
@@ -33,7 +38,7 @@ public static class OrderEndpoints
     private static async Task<Order[]> ListAsync(ClaimsPrincipal user, OrderingDbContext db, CancellationToken cancellationToken)
     {
         List<OrderEntity> orders = await db.VisibleTo(user).AsNoTracking()
-            .OrderByDescending(order => order.PlacedAt).ToListAsync(cancellationToken);
+            .OrderByDescending(order => order.PlacedAt).Take(ListLimit).ToListAsync(cancellationToken);
         return [.. orders.Select(order => order.ToContract())];
     }
 
@@ -86,9 +91,10 @@ public static class OrderEndpoints
             {
                 await db.SaveChangesAsync(cancellationToken);
             }
-            catch (DbUpdateConcurrencyException) when (attempt < CancelAttempts)
+            catch (DbUpdateException exception) when (attempt < CancelAttempts && (exception is DbUpdateConcurrencyException
+                || exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }))
             {
-                // Warehouse progress landed in between: decide again on the new state.
+                // Warehouse progress or an identical cancel (same outbox message id) landed first: decide again on the new state.
                 db.ChangeTracker.Clear();
                 continue;
             }
@@ -104,6 +110,7 @@ public static class OrderEndpoints
     {
         // An open stream must not hold up shutdown.
         using var stopping = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, lifetime.ApplicationStopping);
+        stopping.CancelAfter(StreamLifetime);
         try
         {
             await using INatsSub<Order> updates = await live.SubscribeAsync(
@@ -120,7 +127,7 @@ public static class OrderEndpoints
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
-            // The browser left or the service is stopping.
+            // The browser left, the stream reached its lifetime or the service is stopping.
         }
 
         async Task<string?> NextAsync(INatsSub<Order> updates, CancellationToken cancellationToken)

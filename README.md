@@ -50,7 +50,7 @@ dotnet user-secrets list --project src/Shop.AppHost
 
 1. Sign in to the shop as Carla and place an order. Leave the order page open.
 2. In a private window sign in as Wes, pack the order and ship it. Carla's page updates by itself.
-3. Order more desk lamps than there are in stock. The order is rejected and nothing stays reserved.
+3. Order six mechanical keyboards; only five are in stock. The order is rejected and nothing stays reserved.
 4. Sign in to NATS Manager as Pat and open **Shop (local)**. Find the order's events in the `ORDERS` and `FULFILLMENT`
    streams, the consumers, the `shop-stock` bucket, the packing slip in the object store and the `inventory` service.
 5. In the identity console, remove a role from Wes. The shop APIs refuse the next request, without a new sign-in.

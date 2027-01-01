@@ -36,11 +36,11 @@ JSON is camelCase, enums are strings. Errors are RFC 9457 problem details; valid
 | --- | --- | --- |
 | `GET /api/ordering/catalog` | `shop:order:read` | `Product[]` |
 | `GET /api/ordering/me` | any valid token | `{ "subject": string, "permissions": string[] }` for UI gating |
-| `GET /api/ordering/orders` | `shop:order:read` | `Order[]`, newest first. Own orders only, all orders with `shop:order:manage` |
+| `GET /api/ordering/orders` | `shop:order:read` | The latest 200 as `Order[]`, newest first. Own orders only, all orders with `shop:order:manage` |
 | `GET /api/ordering/orders/{id}` | `shop:order:read` | `Order`. 404 when it belongs to someone else |
 | `POST /api/ordering/orders` | `shop:order:create` | Body `{ "lines": [{ "sku", "quantity" }], "shipTo": ShippingAddress }`. Prices come from the catalog. 201 with `Order` |
 | `POST /api/ordering/orders/{id}/cancel` | `shop:order:cancel` | 200 with `Order`. 409 once packed, shipped, rejected or cancelled. Same ownership rule |
-| `GET /api/ordering/orders/live` | `shop:order:read` | `text/event-stream`. Each event is `data: <Order JSON>`. Same ownership rule. Sends a `: keep-alive` comment every 15 s |
+| `GET /api/ordering/orders/live` | `shop:order:read` | `text/event-stream`. Each event is `data: <Order JSON>`. Same ownership rule. Sends a `: keep-alive` comment every 15 s and ends after 2 minutes, so clients must reconnect |
 
 ### Fulfillment (7422)
 

@@ -101,6 +101,7 @@ public sealed class TopologyInitializer(INatsJSContext jetStream, INatsKVContext
         AckPolicy = ConsumerConfigAckPolicy.Explicit,
         DeliverPolicy = ConsumerConfigDeliverPolicy.All,
         AckWait = TimeSpan.FromSeconds(30),
-        MaxDeliver = 10,
+        // Unlimited: an order must survive any outage. Consumers terminate messages they can never process.
+        MaxDeliver = -1,
     };
 }
