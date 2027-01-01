@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Shop.Inventory.Service": {
+      "commandName": "Project",
+      "environmentVariables": { "DOTNET_ENVIRONMENT": "Development" }
+    }
+  }
+}
