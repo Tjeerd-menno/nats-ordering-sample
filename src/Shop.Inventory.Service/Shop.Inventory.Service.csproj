@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shop.Warehouse.Tests" />
+    <ProjectReference Include="../Shop.Contracts/Shop.Contracts.csproj" />
+    <ProjectReference Include="../Shop.ServiceDefaults/Shop.ServiceDefaults.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+</Project>
