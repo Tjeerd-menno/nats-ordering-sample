@@ -54,7 +54,7 @@ public static class DesiredIdentity
             new(AllPermissions, [])),
         new(Access.Clients.NatsManager, "NATS Manager", new("Web", "Confidential", ["authorization_code"], ["openid", "profile", "email", "roles"],
             ["http://localhost:7410/signin-oidc"], ["http://localhost:7410/signout-callback-oidc"], RequirePkce: true), null),
-        Machine(Access.Clients.Simulator, "Shop simulator", [Access.Permissions.OrderRead, Access.Permissions.OrderCreate]),
+        Machine(Access.Clients.Simulator, "Shop simulator", [Access.Permissions.OrderRead, Access.Permissions.OrderCreate, Access.Permissions.OrderCancel]),
         Machine(Audience, "Shop API (introspection)", []),
     ];
 

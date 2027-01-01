@@ -18,6 +18,9 @@ public sealed class SimulatorTests : IDisposable
     private readonly List<string> _tokenRequests = [];
     private readonly List<PlaceOrderRequest> _orders = [];
     private readonly List<string?> _bearers = [];
+    private readonly List<string> _cancelled = [];
+    private Order[] _existing = [];
+    private HttpStatusCode _cancelAnswer = HttpStatusCode.OK;
     private HttpStatusCode _orderingAnswer = HttpStatusCode.Created;
     private DateTimeOffset _now = new(2026, 5, 4, 10, 0, 0, TimeSpan.Zero);
 
@@ -35,7 +38,19 @@ public sealed class SimulatorTests : IDisposable
         });
         Serve(OrderSimulator.HttpClientName, async request =>
         {
-            request.RequestUri!.AbsolutePath.ShouldBe("/api/ordering/orders");
+            string path = request.RequestUri!.AbsolutePath;
+            if (path.EndsWith("/cancel", StringComparison.Ordinal))
+            {
+                _cancelled.Add(path);
+                return Json(_cancelAnswer, new { });
+            }
+
+            path.ShouldBe("/api/ordering/orders");
+            if (request.Method == HttpMethod.Get)
+            {
+                return Json(HttpStatusCode.OK, _existing);
+            }
+
             _bearers.Add(request.Headers.Authorization?.ToString());
             PlaceOrderRequest order = (await request.Content!.ReadFromJsonAsync<PlaceOrderRequest>())!;
             _orders.Add(order);
@@ -70,6 +85,7 @@ public sealed class SimulatorTests : IDisposable
 
         _orders.Count.ShouldBe(50);
         _orders.ShouldAllBe(order => order.Validate().Count == 0);
+        _orders.SelectMany(order => order.Lines!).ShouldAllBe(line => line!.Sku != "KBD-006");
         _bearers.ShouldAllBe(bearer => bearer == "Bearer token-1");
     }
 
@@ -85,6 +101,29 @@ public sealed class SimulatorTests : IDisposable
 
         _bearers.ShouldBe(["Bearer token-1", "Bearer token-2"]);
     }
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.Conflict)]
+    public async Task Only_accepted_orders_older_than_the_limit_are_cancelled(HttpStatusCode answer)
+    {
+        _cancelAnswer = answer;
+        _existing =
+        [
+            Existing("fresh", OrderStatus.Accepted, minutesAgo: 4),
+            Existing("stale-1", OrderStatus.Accepted, minutesAgo: 6),
+            Existing("packed", OrderStatus.Packed, minutesAgo: 6),
+            Existing("cancelled", OrderStatus.Cancelled, minutesAgo: 6),
+            Existing("stale-2", OrderStatus.Accepted, minutesAgo: 600),
+        ];
+
+        await Simulator().CancelStaleOrdersAsync(TestContext.Current.CancellationToken);
+
+        _cancelled.ShouldBe(["/api/ordering/orders/stale-1/cancel", "/api/ordering/orders/stale-2/cancel"]);
+    }
+
+    private Order Existing(string id, OrderStatus status, int minutesAgo) =>
+        new(id, "shop-simulator", [], new("N", "S", "C", "P", "L"), 1, status, _now.AddMinutes(-minutesAgo), _now, null, null, []);
 
     private OrderSimulator Simulator() =>
         new(_clients, new TokenSource(_clients, _configuration, _clock), _configuration, _clock, NullLogger<OrderSimulator>.Instance);

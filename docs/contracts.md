@@ -84,7 +84,7 @@ Issuer clients, roles and demo users are created by `Shop.Provisioner identity`.
 | --- | --- | --- | --- |
 | `shop-web` | SPA, public, code + PKCE | `openid profile email shop.api` | all `shop:*` keys, delegated |
 | `nats-manager` | web, confidential, code + PKCE | `openid profile email roles` | none |
-| `shop-simulator` | machine-to-machine | `shop.api` | `order:read`, `order:create` |
+| `shop-simulator` | machine-to-machine | `shop.api` | `order:read`, `order:create`, `order:cancel` |
 | `urn:sample:shop` | confidential, introspection only | `shop.api` | empty |
 
 `shop-web` URIs: `http://localhost:7420/auth/callback`, `http://localhost:7420/auth/silent-callback`, post-logout

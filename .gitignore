@@ -12,3 +12,5 @@ TestResults/
 .local/
 # Podman on Windows writes its SSH known-hosts here
 NUL
+test-results/
+playwright-report/

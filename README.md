@@ -22,21 +22,22 @@ dotnet run --project src/Shop.AppHost
 ```
 
 `aspire run` works too. The first start pulls images and builds NATS Manager, so give it a few minutes. Nothing needs configuring:
-passwords are generated once and kept in the AppHost's user secrets.
+passwords are generated once and kept in Aspire's local secret store, outside the repository.
 
 | Open | For |
 | --- | --- |
 | http://localhost:7420 | The shop |
 | http://localhost:7410 | NATS Manager. Choose the OpenID Connect sign-in |
 | http://localhost:7401 | OpenIdentityStack console, as `admin@localhost.dev` |
-| http://localhost:7490 | Aspire dashboard: logs, traces and the generated passwords (Parameters tab). The start-up log prints a sign-in link |
+| http://localhost:7490 | Aspire dashboard: logs, traces and the generated passwords. The start-up log prints a sign-in link |
 
 ### Demo users
 
-All four share the `demo-user-password` parameter. To print it:
+All four share the `demo-user-password` parameter. To print it, with the
+[Aspire CLI](https://aspire.dev/get-started/install-cli/):
 
 ```powershell
-dotnet user-secrets list --project src/Shop.AppHost
+aspire secret get "Parameters:demo-user-password"
 ```
 
 | User | In the shop | In NATS Manager |
@@ -53,9 +54,11 @@ dotnet user-secrets list --project src/Shop.AppHost
 3. Order six mechanical keyboards; only five are in stock. The order is rejected and nothing stays reserved.
 4. Sign in to NATS Manager as Pat and open **Shop (local)**. Find the order's events in the `ORDERS` and `FULFILLMENT`
    streams, the consumers, the `shop-stock` bucket, the packing slip in the object store and the `inventory` service.
-5. In the identity console, remove a role from Wes. The shop APIs refuse the next request, without a new sign-in.
+5. In the identity console, remove a role from Wes. The shop APIs refuse the next request, even with the
+   token Wes already had. Restarting the stack gives the role back.
 
-The simulator places an order every 20 seconds so there is always traffic. Stop it from the Aspire dashboard.
+The simulator places an order every 20 seconds so there is always traffic, and cancels its own orders that nobody packed within
+five minutes, so stock does not run out. Stop it from the Aspire dashboard.
 
 ## How it fits together
 
@@ -113,6 +116,7 @@ copy that into a real system. It also resets the demo users' roles and password 
 | `src/Shop.Provisioner` | Identity and NATS Manager setup |
 | `src/shop-web` | React frontend |
 | `external/nats-manager-ui` | NATS Manager, pinned. The published 0.2.0 image predates its OpenID Connect support |
+| `e2e` | Browser journeys against the running stack |
 | `docs/contracts.md` | Ports, settings, HTTP routes and message flow |
 
 ## Tests
@@ -128,9 +132,24 @@ npm --prefix src/shop-web test
 xUnit v3 on Microsoft Testing Platform v2 with NSubstitute and Shouldly. The integration tests start PostgreSQL and NATS
 with Testcontainers, so the container runtime must be running.
 
+`e2e` drives the running stack in a browser: ordering, packing and shipping, rejection, cancelling, roles and NATS Manager.
+Start the AppHost first. It reads the demo password through the Aspire CLI, or from `DEMO_USER_PASSWORD`.
+
+```powershell
+npm --prefix e2e ci
+```
+
+```powershell
+npm --prefix e2e exec playwright install chromium
+```
+
+```powershell
+npm --prefix e2e test
+```
+
 ## Start over
 
-Stop the AppHost, then remove the two volumes and `.local`:
+Stop the AppHost, delete the `.local` folder and remove the two volumes (with Podman, use `podman`):
 
 ```powershell
 docker volume rm shop-postgres-data shop-nats-data
