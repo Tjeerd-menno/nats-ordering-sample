@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  dotnet:
+    name: .NET build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet build Shop.slnx
+      - run: dotnet format Shop.slnx --no-restore --verify-no-changes
+      # Starts PostgreSQL and NATS with Testcontainers.
+      - run: dotnet test --solution Shop.slnx --no-build
+
+  web:
+    name: Frontend build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: src/shop-web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/shop-web/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+
+  e2e:
+    name: Whole stack in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASPIRE_CLI_VERSION: 17.0.2
+      ASPIRE_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      # NATS Manager targets .NET 10.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            e2e/package-lock.json
+            src/shop-web/package-lock.json
+            external/nats-manager-ui/src/NatsManager.Frontend/package-lock.json
+      - name: Install the Aspire CLI
+        run: |
+          dotnet tool install --global Aspire.Cli --version "$ASPIRE_CLI_VERSION"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Build
+        run: |
+          dotnet build Shop.slnx
+          dotnet build external/nats-manager-ui/src/NatsManager.Web/NatsManager.Web.csproj
+      - name: Start the stack
+        run: |
+          aspire start --non-interactive
+          aspire wait shop-web --timeout 420 --non-interactive
+          aspire wait nats-manager --timeout 180 --non-interactive
+          aspire wait nats-manager-setup --status down --timeout 60 --non-interactive
+      - run: npm --prefix e2e test
+      - name: Show the state of the stack
+        if: failure()
+        run: |
+          aspire describe --non-interactive || true
+          aspire logs --non-interactive --tail 300 || true
+          docker ps --all
+      - name: Keep screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-results
+          path: e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7

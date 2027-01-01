@@ -1,0 +1,42 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Also covers the tools in .config/dotnet-tools.json.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nuget-major:
+        patterns: ["*"]
+        update-types: [major]
+      nuget-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directories:
+      - /src/shop-web
+      - /e2e
+    schedule:
+      interval: weekly
+    groups:
+      npm-major:
+        patterns: ["*"]
+        update-types: [major]
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Moves NATS Manager to its latest main; the end-to-end job shows whether the sample still works with it.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly

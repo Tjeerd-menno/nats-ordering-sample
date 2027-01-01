@@ -147,6 +147,8 @@ npm --prefix e2e exec playwright install chromium
 npm --prefix e2e test
 ```
 
+GitHub Actions runs all of these on every pull request, including the browser suite against a freshly started stack.
+
 ## Start over
 
 Stop the AppHost, delete the `.local` folder and remove the two volumes (with Podman, use `podman`):
