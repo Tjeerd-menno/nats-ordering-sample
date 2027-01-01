@@ -17,7 +17,7 @@ try
 
         case ["nats-manager"]:
             await new NatsManagerProvisioner(new NatsManagerOptions(
-                BaseUri(Optional("NatsManager__Url", "http://localhost:7411/")),
+                BaseUri(Optional("NatsManager__Url", "http://localhost:7410/")),
                 Required("NatsManager__AdminUsername"),
                 Required("NatsManager__AdminPassword"),
                 Required("Nats__Url"),

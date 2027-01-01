@@ -3,7 +3,7 @@ using Shop.Contracts;
 
 // Fixed ports: OIDC redirect URIs and the issuer must be identical for browsers, services and tokens.
 const int IssuerPort = 7400, IdentityConsolePort = 7401;
-const int NatsManagerPort = 7410, NatsManagerApiPort = 7411;
+const int NatsManagerPort = 7410;
 const int ShopWebPort = 7420, OrderingPort = 7421, FulfillmentPort = 7422;
 const int NatsPort = 7430, NatsMonitoringPort = 7431;
 const string Issuer = "http://localhost:7400/";
@@ -138,20 +138,20 @@ builder.AddViteApp("shop-web", "../shop-web")
     .WaitFor(ordering)
     .WaitFor(fulfillment);
 
-// --- NATS Manager, built from the pinned submodule ------------------------------------------------------
+// --- NATS Manager ---------------------------------------------------------------------------------------
 
-const string NatsManagerSource = "../../external/nats-manager-ui/src";
-var natsManagerApi = builder
-    .AddDotnetProject("nats-manager-api", $"{NatsManagerSource}/NatsManager.Web/NatsManager.Web.csproj", options => options.ExcludeLaunchProfile = true)
-    .WithHttpEndpoint(port: NatsManagerApiPort, name: "http")
-    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
-    .WithEnvironment("ConnectionStrings__DefaultConnection", $"Data Source={Path.Combine(Path.GetDirectoryName(secretsFile)!, "nats-manager.db")}")
+var natsManager = AddImage("nats-manager")
+    .WithHttpEndpoint(port: NatsManagerPort, targetPort: 8080, name: "http")
+    .WithVolume("shop-nats-manager-data", "/data")
+    .WithEnvironment("Security__EnableHttpsRedirection", "false")
     .WithEnvironment("Encryption__Key", encryptionKey)
     .WithEnvironment("BootstrapAdmin__Username", "admin")
     .WithEnvironment("BootstrapAdmin__Password", natsManagerAdminPassword)
     .WithEnvironment("CoreNats__Monitoring__BaseUrl", nats.GetEndpoint("monitoring"))
     .WithEnvironment("Oidc__Enabled", "true")
     .WithEnvironment("Oidc__Authority", Issuer)
+    // Inside the container, localhost in the issuer is the container itself.
+    .WithEnvironment("Oidc__BackchannelEndpoint", identity.GetEndpoint("http").Property(EndpointProperty.HostAndPort))
     .WithEnvironment("Oidc__RequireHttpsMetadata", "false")
     .WithEnvironment("Oidc__ClientId", Access.Clients.NatsManager)
     // Evaluated when this resource starts, which is after identity-setup wrote the file.
@@ -165,25 +165,21 @@ var natsManagerApi = builder
     .WithEnvironment($"Oidc__RoleMappings__{Access.Roles.NatsAdmin}", "Administrator")
     .WithEnvironment($"Oidc__RoleMappings__{Access.Roles.NatsOperator}", "Operator")
     .WithEnvironment($"Oidc__RoleMappings__{Access.Roles.NatsViewer}", "ReadOnly")
-    .WithHttpHealthCheck("/alive")
+    .WithHttpHealthCheck("/alive", endpointName: "http")
     .WaitFor(nats)
     .WaitForCompletion(identitySetup);
-
-builder.AddViteApp("nats-manager", $"{NatsManagerSource}/NatsManager.Frontend")
-    .WithEndpoint("http", endpoint => endpoint.Port = NatsManagerPort)
-    .WithEnvironment("services__backend__http__0", natsManagerApi.GetEndpoint("http"))
-    .WaitFor(natsManagerApi);
 
 // Registers the shop's NATS server as an environment, so NATS Manager is useful at first sign-in.
 builder.AddDotnetProject("nats-manager-setup", "../Shop.Provisioner/Shop.Provisioner.csproj")
     .WithArgs("nats-manager")
-    .WithEnvironment("NatsManager__Url", natsManagerApi.GetEndpoint("http"))
+    .WithEnvironment("NatsManager__Url", natsManager.GetEndpoint("http"))
     .WithEnvironment("NatsManager__AdminUsername", "admin")
     .WithEnvironment("NatsManager__AdminPassword", natsManagerAdminPassword)
-    .WithEnvironment("NatsManager__MonitoringUrl", nats.GetEndpoint("monitoring"))
-    .WithEnvironment("Nats__Url", natsUrl)
+    // NATS Manager connects to these from its container.
+    .WithEnvironment("NatsManager__MonitoringUrl", nats.GetEndpoint("monitoring", KnownNetworkIdentifiers.DefaultAspireContainerNetwork))
+    .WithEnvironment("Nats__Url", nats.GetEndpoint("client", KnownNetworkIdentifiers.DefaultAspireContainerNetwork))
     .WithEnvironment("Nats__Username", "nats-manager")
     .WithEnvironment("Nats__Password", natsManagerPassword)
-    .WaitFor(natsManagerApi);
+    .WaitFor(natsManager);
 
 await builder.Build().RunAsync();

@@ -11,3 +11,5 @@ services:
     image: ghcr.io/tjeerd-menno/open-identity-stack-api:v1.1.0
   identity-console:
     image: ghcr.io/tjeerd-menno/open-identity-stack-management-web:v1.1.0
+  nats-manager:
+    image: ghcr.io/tjeerd-menno/nats-manager-ui:0.3.0
